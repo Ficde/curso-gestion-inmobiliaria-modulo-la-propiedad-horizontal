@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo La Propiedad Horizontal</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Dominio y sus caracteres, extensión y clases; condominio y reglas básicas; propiedad horizontal (unidad funcional, partes comunes/privativas); consorcio; reglamento; prehorizontalidad</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Análisis del dominio y sus límites, funcionamiento del condominio, uso de partes comunes y privativas, rol del consorcio, reglamento y prehorizontalidad</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Situaciones prácticas vinculadas al dominio, condominio, propiedad horizontal, consorcio, reglamento y prehorizontalidad</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Aplicación práctica del dominio, condominio, propiedad horizontal, consorcio, reglamento y prehorizontalidad en situaciones concretas</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Derecho real de dominio',
+                    title: 'Concepto y facultades del dueño',
+                    instruction: '¿Qué significa tener dominio perfecto sobre una cosa y qué facultades incluye?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('domini')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('dispon')) c++;
+                        if (v.includes('goz')) c++;
+                        if (v.includes('perfect')) c++;
+                        if (v.includes('real')) c++;
+                        if (v.includes('material')) c++;
+                        if (v.includes('juridic')) c++;
+                        if (v.includes('ley')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Identificá las facultades básicas que el Código define para el dominio perfecto.',
+                    explanation: 'El dominio perfecto es el derecho real que permite usar, gozar y disponer material y jurídicamente de una cosa dentro de la ley. Incluye facultades de usar, gozar y disponer.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Rasgos del dominio',
+                    title: 'Absoluto, exclusivo y perpetuo',
+                    instruction: 'Si tuvieras que explicarlo en una frase, ¿cómo justificarías que el dominio es absoluto, exclusivo y perpetuo?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('absolut')) c++;
+                        if (v.includes('exclusiv')) c++;
+                        if (v.includes('perpetu')) c++;
+                        if (v.includes('cumul')) c++;
+                        if (v.includes('titular')) c++;
+                        if (v.includes('extingu')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('prescrip')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá qué lo diferencia de otros derechos reales y qué pasa con el no uso.',
+                    explanation: 'Es absoluto por el mayor cúmulo de facultades, exclusivo porque no puede haber más de un titular por el todo, y perpetuo porque no se extingue por el no uso salvo prescripción.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Condominio',
+                    title: 'Elementos esenciales',
+                    instruction: 'Marcá los elementos que deben estar presentes para que exista condominio.',
+                    items: [
+                        { text: 'Pluralidad de personas', correct: true },
+                        { text: 'Cosa mueble o inmueble', correct: true },
+                        { text: 'Un solo titular exclusivo', correct: false },
+                        { text: 'Parte indivisa o porción ideal', correct: true }
+                    ],
+                    tutor: 'Buscá qué define el condominio como propiedad “en común” y cómo se expresa la parte de cada uno.',
+                    explanation: 'El condominio requiere pluralidad de personas sobre una cosa y una parte indivisa para cada condómino.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Extensión del dominio',
+                    title: 'Principio de verticalidad',
+                    instruction: 'En un terreno, ¿hasta dónde se extiende el dominio según el principio de verticalidad?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('vertical')) c++;
+                        if (v.includes('subsuel')) c++;
+                        if (v.includes('espaci')) c++;
+                        if (v.includes('inmuebl')) c++;
+                        if (v.includes('aere')) c++;
+                        if (v.includes('aprovech')) c++;
+                        if (v.includes('limit')) c++;
+                        if (v.includes('norm')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Incluí lo que pasa “hacia abajo” y “hacia arriba” y la idea de aprovechamiento posible.',
+                    explanation: 'Rige la verticalidad: el dominio del inmueble se extiende al subsuelo y al espacio aéreo en la medida de su aprovechamiento posible, con límites por normas especiales.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Dominio imperfecto',
+                    title: 'Clases de dominio imperfecto',
+                    instruction: 'Completá la frase.<br><br>Son dominios imperfectos el __________, el __________ y el __________.',
+                    blanks: ['revocable', 'fiduciario', 'desmembrado'],
+                    tutor: 'Son tres y el manual los nombra cuando explica que falta algún carácter del dominio perfecto.',
+                    explanation: 'El dominio imperfecto puede ser revocable, fiduciario o desmembrado, según la limitación del derecho.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Dominio revocable',
+                    title: 'Plazo y condición resolutoria',
+                    instruction: 'En términos simples, ¿cuál es la diferencia entre plazo y condición, y qué significa que sean “resolutorios”?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('plaz')) c++;
+                        if (v.includes('condicion')) c++;
+                        if (v.includes('resolutor')) c++;
+                        if (v.includes('ciert')) c++;
+                        if (v.includes('inciert')) c++;
+                        if (v.includes('adquier')) c++;
+                        if (v.includes('cumpl')) c++;
+                        if (v.includes('efect')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Uno es un hecho cierto y el otro incierto; lo resolutorio opera “después” de adquirido el derecho.',
+                    explanation: 'El plazo es un hecho cierto que ocurrirá; la condición es un hecho incierto. Son resolutorios porque el derecho se adquiere, pero al cumplirse el plazo o condición queda sin efecto.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Propiedad horizontal',
+                    title: 'Requisitos de la unidad funcional',
+                    instruction: 'Marcá las condiciones que deben cumplirse para que una unidad sea considerada unidad funcional.',
+                    items: [
+                        { text: 'Independencia funcional', correct: true },
+                        { text: 'Uso obligatorio como vivienda', correct: false },
+                        { text: 'Comunicación con la vía pública (directa o por pasaje común)', correct: true },
+                        { text: 'Ausencia total de partes comunes', correct: false }
+                    ],
+                    tutor: 'Fijate qué exige el manual como requisito esencial para sujetar el inmueble al régimen.',
+                    explanation: 'La unidad funcional requiere independencia funcional y comunicación con la vía pública, directa o mediante pasaje común.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Partes comunes',
+                    title: 'Uso y límites entre propietarios',
+                    instruction: '¿Qué regla básica ordena el uso de las cosas y partes comunes para que no haya conflictos entre propietarios?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('comun')) c++;
+                        if (v.includes('destin')) c++;
+                        if (v.includes('perjudic')) c++;
+                        if (v.includes('propietari')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('restring')) c++;
+                        if (v.includes('derech')) c++;
+                        if (v.includes('exclusiv')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en “usar conforme al destino” y en el límite de no restringir derechos ajenos.',
+                    explanation: 'Cada propietario puede usar las partes comunes conforme a su destino, sin perjudicar ni restringir los derechos de los otros, y sin alegar derecho exclusivo sobre lo común.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Consorcio',
+                    title: 'Órganos y extinción',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'El consorcio es la persona jurídica formada por el conjunto de propietarios de unidades funcionales.', color: 'green' },
+                        { text: 'El consorcio tiene domicilio fuera del inmueble para garantizar neutralidad.', color: 'red' },
+                        { text: 'Los órganos del consorcio incluyen asamblea, consejo de propietarios y administrador.', color: 'green' },
+                        { text: 'La personalidad del consorcio se extingue por la desafectación del inmueble del régimen de propiedad horizontal.', color: 'green' }
+                    ],
+                    tutor: 'Chequeá definición, domicilio y órganos; y luego mirá cuándo se extingue la personalidad.',
+                    explanation: 'El consorcio es persona jurídica con domicilio en el inmueble; sus órganos son asamblea, consejo y administrador, y se extingue por desafectación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Reglamento de propiedad y administración',
+                    title: 'Contenido mínimo obligatorio',
+                    instruction: 'Si tuvieras que revisarlo “con lista en mano”, ¿qué debe contener sí o sí un reglamento de propiedad y administración? Nombrá al menos 4 puntos.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('reglament')) c++;
+                        if (v.includes('unidad')) c++;
+                        if (v.includes('expens')) c++;
+                        if (v.includes('determin')) c++;
+                        if (v.includes('terren')) c++;
+                        if (v.includes('complementari')) c++;
+                        if (v.includes('proporcional')) c++;
+                        if (v.includes('pag')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Buscá los ítems que identifican el inmueble, las unidades y cómo se reparten partes y gastos.',
+                    explanation: 'Debe incluir determinación del terreno, determinación de unidades funcionales y complementarias, parte proporcional indivisa y proporción en el pago de expensas, entre otros contenidos mínimos.'
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Dominio y límites legales',
+                    title: 'Ejercicio del derecho de dominio',
+                    instruction: '¿Por qué el dominio, aun siendo el derecho real más amplio, no es ilimitado en su ejercicio?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('domini')) c++;
+                        if (v.includes('limit')) c++;
+                        if (v.includes('ley')) c++;
+                        if (v.includes('facult')) c++;
+                        if (v.includes('sujet')) c++;
+                        if (v.includes('impuest')) c++;
+                        if (v.includes('tercer')) c++;
+                        if (v.includes('orden')) c++;
+                        if (v.includes('resguard')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en la relación entre facultades del dueño y normas legales.',
+                    explanation: 'El dominio otorga amplias facultades, pero su ejercicio está sujeto a límites impuestos por la ley para resguardar derechos de terceros y el orden jurídico.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Condominio y convivencia',
+                    title: 'Uso de la cosa común',
+                    instruction: 'Frente a un conflicto entre condóminos, ¿qué regla básica debe guiar el uso y goce de la cosa común?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('condomini')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('destin')) c++;
+                        if (v.includes('titular')) c++;
+                        if (v.includes('alter')) c++;
+                        if (v.includes('obstaculiz')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('derech')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná uso individual con respeto al destino común.',
+                    explanation: 'En el condominio, cada titular puede usar la cosa sin alterar su destino y sin obstaculizar el ejercicio de iguales derechos por los demás condóminos.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Facultades del condómino',
+                    title: 'Parte indivisa',
+                    instruction: 'Identificá las acciones que un condómino puede realizar sobre su parte indivisa.',
+                    items: [
+                        { text: 'Enajenar su parte indivisa', correct: true },
+                        { text: 'Disponer materialmente de toda la cosa sin acuerdo', correct: false },
+                        { text: 'Gravar su parte indivisa', correct: true },
+                        { text: 'Embargar y ejecutar su parte indivisa', correct: true }
+                    ],
+                    tutor: 'Concentrate en lo que puede hacerse sin consentimiento de los otros.',
+                    explanation: 'El condómino puede enajenar, gravar y permitir el embargo de su parte indivisa, sin disponer materialmente del todo sin acuerdo.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Propiedad horizontal',
+                    title: 'Interdependencia de partes',
+                    instruction: '¿Por qué en la propiedad horizontal no pueden separarse jurídicamente las partes privativas de las partes comunes?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('interdependen')) c++;
+                        if (v.includes('privativ')) c++;
+                        if (v.includes('comun')) c++;
+                        if (v.includes('conform')) c++;
+                        if (v.includes('tod')) c++;
+                        if (v.includes('escindibl')) c++;
+                        if (v.includes('separ')) c++;
+                        if (v.includes('juridic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá la propiedad horizontal como un todo no escindible.',
+                    explanation: 'Las partes privativas y comunes son interdependientes y conforman un todo no escindible, por lo que no pueden separarse jurídicamente.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Consorcio',
+                    title: 'Naturaleza jurídica',
+                    instruction: 'Completá la frase.<br><br>El consorcio de propietarios es una persona jurídica __________ según el Código Civil y Comercial.',
+                    blanks: ['privada'],
+                    tutor: 'Buscá cómo clasifica el Código a este sujeto de derecho.',
+                    explanation: 'El consorcio de propietarios es una persona jurídica privada con derechos y obligaciones propias.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Obligaciones del propietario',
+                    title: 'Expensas y conservación',
+                    instruction: '¿Qué justifica que el propietario deba pagar expensas y conservar su unidad funcional?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('obligacion')) c++;
+                        if (v.includes('expens')) c++;
+                        if (v.includes('conserv')) c++;
+                        if (v.includes('pag')) c++;
+                        if (v.includes('garantiz')) c++;
+                        if (v.includes('mantenimient')) c++;
+                        if (v.includes('edifici')) c++;
+                        if (v.includes('adecuad')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná convivencia, uso del edificio y partes comunes.',
+                    explanation: 'Las obligaciones de pagar expensas y conservar la unidad funcional garantizan el mantenimiento del edificio y el uso adecuado de las partes comunes.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Reglamento',
+                    title: 'Función del reglamento',
+                    instruction: 'Señalá qué funciones cumple el reglamento de propiedad y administración.',
+                    items: [
+                        { text: 'Eliminar obligaciones legales', correct: false },
+                        { text: 'Organizar el uso y goce de bienes comunes', correct: true },
+                        { text: 'Determinar mayorías para decisiones', correct: true },
+                        { text: 'Regular derechos y deberes de propietarios', correct: true }
+                    ],
+                    tutor: 'Pensá el reglamento como norma básica de convivencia y gestión.',
+                    explanation: 'El reglamento organiza el uso de bienes comunes, fija mayorías y regula derechos y deberes de los propietarios.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Prehorizontalidad',
+                    title: 'Protección del adquirente',
+                    instruction: '¿Por qué se exige un seguro en los contratos de prehorizontalidad?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('prehorizontal')) c++;
+                        if (v.includes('segur')) c++;
+                        if (v.includes('adquirent')) c++;
+                        if (v.includes('proteg')) c++;
+                        if (v.includes('riesg')) c++;
+                        if (v.includes('fracas')) c++;
+                        if (v.includes('reintegr')) c++;
+                        if (v.includes('liberacion')) c++;
+                        if (v.includes('operacion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en el riesgo de que la obra no se concluya.',
+                    explanation: 'El seguro protege al adquirente frente al riesgo de fracaso de la operación, asegurando reintegro de lo abonado o liberación de gravámenes.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Reglamento',
+                    title: 'Modificación',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'El reglamento puede modificarse por simple decisión del administrador.', color: 'red' },
+                        { text: 'La modificación del reglamento requiere mayorías especiales establecidas por la ley.', color: 'green' },
+                        { text: 'El reglamento integra el título suficiente sobre la unidad funcional.', color: 'green' },
+                        { text: 'El reglamento no tiene relevancia jurídica frente a terceros.', color: 'red' }
+                    ],
+                    tutor: 'Revisá quién decide, cómo se modifica y qué valor jurídico tiene el reglamento.',
+                    explanation: 'El reglamento integra el título, tiene valor jurídico y solo puede modificarse con mayorías legales, no por decisión unilateral.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Relación consorcio–propietarios',
+                    title: 'Responsabilidad frente a terceros',
+                    instruction: 'Frente a una deuda, ¿por qué el acreedor debe reclamar primero al consorcio y no a cada propietario en forma individual?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('consorci')) c++;
+                        if (v.includes('respons')) c++;
+                        if (v.includes('tercer')) c++;
+                        if (v.includes('respond')) c++;
+                        if (v.includes('person')) c++;
+                        if (v.includes('juridic')) c++;
+                        if (v.includes('repet')) c++;
+                        if (v.includes('proporcional')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá al consorcio como sujeto de derecho autónomo.',
+                    explanation: 'El consorcio responde frente a terceros como persona jurídica, y luego puede repetir contra los propietarios según su parte proporcional.'
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Uso del dominio',
+                    title: 'Límites frente a terceros',
+                    instruction: 'Un propietario realiza una obra en su inmueble que afecta a un vecino. ¿Qué aspecto del dominio debe analizarse para evaluar si su accionar es válido?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('domini')) c++;
+                        if (v.includes('limit')) c++;
+                        if (v.includes('tercer')) c++;
+                        if (v.includes('permit')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('dispon')) c++;
+                        if (v.includes('legal')) c++;
+                        if (v.includes('afect')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en hasta dónde llegan las facultades del dueño cuando hay otros afectados.',
+                    explanation: 'El dominio permite usar y disponer, pero siempre dentro de los límites legales y sin afectar derechos de terceros.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Condominio',
+                    title: 'Conductas de los condóminos',
+                    instruction: 'Indicá si las conductas son correctas o incorrectas.',
+                    items: [
+                        { text: 'Un condómino puede usar la cosa común respetando su destino.', color: 'green' },
+                        { text: 'Un condómino puede impedir el uso de la cosa a los demás.', color: 'red' },
+                        { text: 'Las mejoras necesarias pueden realizarse sin acuerdo previo.', color: 'green' },
+                        { text: 'Las mejoras útiles siempre requieren unanimidad.', color: 'red' }
+                    ],
+                    tutor: 'Analizá el equilibrio entre uso individual y respeto por los demás.',
+                    explanation: 'En el condominio el uso debe respetar el destino común, permitiendo mejoras necesarias y evitando conductas excluyentes.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Partes comunes',
+                    title: 'Conflictos entre propietarios',
+                    instruction: 'En un edificio, un propietario utiliza una parte común como si fuera exclusiva. ¿Qué principio se vulnera?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('comun')) c++;
+                        if (v.includes('destin')) c++;
+                        if (v.includes('exclusiv')) c++;
+                        if (v.includes('vulner')) c++;
+                        if (v.includes('principi')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('prohibicion')) c++;
+                        if (v.includes('ejerc')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en la prohibición de alegar derecho exclusivo sobre lo común.',
+                    explanation: 'Se vulnera el principio de uso conforme al destino de las partes comunes y la prohibición de ejercer exclusividad sobre ellas.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Propiedad horizontal',
+                    title: 'Derechos del propietario',
+                    instruction: 'Identificá las acciones que un propietario puede ejercer legítimamente.',
+                    items: [
+                        { text: 'Restringir el acceso de otros propietarios', correct: false },
+                        { text: 'Usar partes comunes según su destino', correct: true },
+                        { text: 'Enajenar su unidad funcional', correct: true },
+                        { text: 'Constituir derechos reales sobre su unidad', correct: true }
+                    ],
+                    tutor: 'Separá facultades propias de conductas prohibidas.',
+                    explanation: 'El propietario puede usar partes comunes conforme a su destino y disponer jurídicamente de su unidad funcional.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Consorcio',
+                    title: 'Decisiones colectivas',
+                    instruction: 'Ante un desacuerdo entre propietarios, ¿por qué la asamblea es clave para resolver la situación?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('consorci')) c++;
+                        if (v.includes('asamble')) c++;
+                        if (v.includes('decision')) c++;
+                        if (v.includes('organ')) c++;
+                        if (v.includes('permit')) c++;
+                        if (v.includes('adopt')) c++;
+                        if (v.includes('colectiv')) c++;
+                        if (v.includes('obligatori')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en el órgano soberano del consorcio.',
+                    explanation: 'La asamblea es el órgano que permite adoptar decisiones colectivas obligatorias para todos los propietarios del consorcio.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Reglamento',
+                    title: 'Aplicación práctica',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'El reglamento regula el uso y goce de bienes comunes.', color: 'green' },
+                        { text: 'El reglamento solo tiene valor interno y no jurídico.', color: 'red' },
+                        { text: 'Las mayorías para decisiones pueden estar previstas en el reglamento.', color: 'green' },
+                        { text: 'El reglamento puede ignorarse si hay acuerdo informal entre vecinos.', color: 'red' }
+                    ],
+                    tutor: 'Revisá el peso legal del reglamento en la convivencia diaria.',
+                    explanation: 'El reglamento tiene valor jurídico, regula el uso de bienes comunes y fija reglas de decisión obligatorias.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Prehorizontalidad',
+                    title: 'Venta anticipada',
+                    instruction: 'Una persona compra una unidad que aún no está construida. ¿En qué situación jurídica se encuentra el inmueble?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('prehorizontal')) c++;
+                        if (v.includes('inmuebl')) c++;
+                        if (v.includes('vent')) c++;
+                        if (v.includes('situacion')) c++;
+                        if (v.includes('previ')) c++;
+                        if (v.includes('sujecion')) c++;
+                        if (v.includes('regimen')) c++;
+                        if (v.includes('propied')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en el período previo a la constitución de la propiedad horizontal.',
+                    explanation: 'El inmueble se encuentra en situación de prehorizontalidad, previa a la sujeción al régimen de propiedad horizontal.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Prehorizontalidad',
+                    title: 'Contratos excluidos',
+                    instruction: 'Marcá los casos en los que están excluidos los contratos de prehorizontalidad.',
+                    items: [
+                        { text: 'Inmuebles del dominio privado del Estado', correct: true },
+                        { text: 'Ventas de unidades ya inscriptas en propiedad horizontal', correct: false },
+                        { text: 'Liquidación de comuniones o personas jurídicas', correct: true },
+                        { text: 'Construcciones con fideicomiso de organismos oficiales', correct: true }
+                    ],
+                    tutor: 'Fijate qué situaciones enumera el Código como excepción.',
+                    explanation: 'La ley excluye contratos de prehorizontalidad en supuestos específicos como dominio estatal, liquidaciones y fideicomisos oficiales.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Responsabilidad',
+                    title: 'Deudas del consorcio',
+                    instruction: 'Ante una deuda por servicios comunes, ¿quién responde frente al acreedor en primer lugar?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('consorci')) c++;
+                        if (v.includes('deud')) c++;
+                        if (v.includes('acreedor')) c++;
+                        if (v.includes('respond')) c++;
+                        if (v.includes('prim')) c++;
+                        if (v.includes('person')) c++;
+                        if (v.includes('juridic')) c++;
+                        if (v.includes('repet')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Identificá al sujeto de derecho que contrata.',
+                    explanation: 'El consorcio responde en primer lugar frente al acreedor como persona jurídica, y luego repite contra los propietarios.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Convivencia',
+                    title: 'Conductas prohibidas',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'Destinar una unidad a fines contrarios al reglamento está prohibido.', color: 'green' },
+                        { text: 'Perturbar la tranquilidad excediendo la tolerancia es válido.', color: 'red' },
+                        { text: 'Ejercer actividades que comprometan la seguridad está prohibido.', color: 'green' },
+                        { text: 'Depositar cosas peligrosas en la unidad está permitido.', color: 'red' }
+                    ],
+                    tutor: 'Pensá en las prohibiciones como límites para una convivencia ordenada.',
+                    explanation: 'Las prohibiciones buscan preservar seguridad, tranquilidad y respeto al reglamento dentro del consorcio.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Dominio',
+                    title: 'Ejercicio responsable',
+                    instruction: 'Señalá conductas compatibles con el ejercicio regular del derecho de dominio.',
+                    items: [
+                        { text: 'Afectar derechos de terceros', correct: false },
+                        { text: 'Usar la cosa conforme a la ley', correct: true },
+                        { text: 'Disponer jurídicamente del bien', correct: true },
+                        { text: 'Ignorar límites legales', correct: false }
+                    ],
+                    tutor: 'Pensá en facultades del dominio y en sus límites.',
+                    explanation: 'El dominio habilita usar y disponer, pero siempre con límites legales y respeto a terceros, evitando abusos.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Condominio',
+                    title: 'Decisión entre copropietarios',
+                    instruction: 'Dos condóminos discuten por el uso del bien común. ¿Qué criterio práctico permite resolver el conflicto?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('condomini')) c++;
+                        if (v.includes('us')) c++;
+                        if (v.includes('destin')) c++;
+                        if (v.includes('conflict')) c++;
+                        if (v.includes('resuelv')) c++;
+                        if (v.includes('aplic')) c++;
+                        if (v.includes('regl')) c++;
+                        if (v.includes('respet')) c++;
+                        if (v.includes('igual')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná uso individual con destino común.',
+                    explanation: 'El conflicto se resuelve aplicando la regla del uso conforme al destino, respetando iguales derechos entre condóminos.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Propiedad horizontal',
+                    title: 'Partes del edificio',
+                    instruction: 'Completá la frase.<br><br>En la propiedad horizontal coexisten partes __________ y partes __________.',
+                    blanks: ['privativas', 'comunes'],
+                    tutor: 'Son dos categorías básicas del régimen.',
+                    explanation: 'La propiedad horizontal se integra por partes privativas y partes comunes, inseparables e interdependientes.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Partes comunes',
+                    title: 'Uso permitido',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'Las partes comunes pueden usarse según su destino.', color: 'green' },
+                        { text: 'Un propietario puede apropiarse de una parte común.', color: 'red' },
+                        { text: 'El uso no debe perjudicar a otros propietarios.', color: 'green' },
+                        { text: 'El reglamento no regula las partes comunes.', color: 'red' }
+                    ],
+                    tutor: 'Revisá destino, límites y reglamento.',
+                    explanation: 'El uso de partes comunes debe respetar destino, reglamento y derechos de los propietarios.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Consorcio',
+                    title: 'Gestión cotidiana',
+                    instruction: '¿Por qué el consorcio actúa como sujeto único frente a proveedores y terceros?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('consorci')) c++;
+                        if (v.includes('juridic') || v.includes('person')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('propi')) c++;
+                        if (v.includes('permit')) c++;
+                        if (v.includes('contrat')) c++;
+                        if (v.includes('respond')) c++;
+                        if (v.includes('unific')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en autonomía patrimonial y representación.',
+                    explanation: 'El consorcio es persona jurídica con gestión propia, lo que permite contratar y responder frente a terceros de manera unificada.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Administrador',
+                    title: 'Funciones básicas',
+                    instruction: 'Identificá funciones propias del administrador del consorcio.',
+                    items: [
+                        { text: 'Ejecutar decisiones de la asamblea', correct: true },
+                        { text: 'Modificar el reglamento unilateralmente', correct: false },
+                        { text: 'Representar al consorcio', correct: true },
+                        { text: 'Administrar bienes comunes', correct: true }
+                    ],
+                    tutor: 'Pensá en gestión, no en decisiones soberanas.',
+                    explanation: 'El administrador ejecuta decisiones, representa al consorcio y gestiona bienes comunes, sin alterar el reglamento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Reglamento',
+                    title: 'Herramienta de convivencia',
+                    instruction: 'En la práctica diaria, ¿por qué el reglamento es clave para prevenir conflictos?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('reglament')) c++;
+                        if (v.includes('conviv')) c++;
+                        if (v.includes('regl')) c++;
+                        if (v.includes('fij')) c++;
+                        if (v.includes('clar')) c++;
+                        if (v.includes('orden')) c++;
+                        if (v.includes('conduct')) c++;
+                        if (v.includes('previen')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Relacioná normas claras con previsibilidad.',
+                    explanation: 'El reglamento fija reglas de convivencia claras, ordena conductas y previene conflictos entre propietarios.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Expensas',
+                    title: 'Obligación de pago',
+                    instruction: 'Indicá si las afirmaciones son correctas o incorrectas.',
+                    items: [
+                        { text: 'Las expensas cubren gastos comunes del edificio.', color: 'green' },
+                        { text: 'Un propietario puede negarse a pagar expensas si no usa áreas comunes.', color: 'red' },
+                        { text: 'Las expensas se distribuyen según proporción.', color: 'green' },
+                        { text: 'El reglamento no influye en expensas.', color: 'red' }
+                    ],
+                    tutor: 'Pensá en solidaridad y proporcionalidad.',
+                    explanation: 'Las expensas son obligatorias, proporcionales y destinadas a gastos comunes según reglamento.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Prehorizontalidad',
+                    title: 'Riesgo y protección',
+                    instruction: '¿Qué riesgo principal asume quien compra una unidad en prehorizontalidad y cómo se mitiga?',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('prehorizontal')) c++;
+                        if (v.includes('riesg')) c++;
+                        if (v.includes('segur')) c++;
+                        if (v.includes('finalizacion')) c++;
+                        if (v.includes('obr')) c++;
+                        if (v.includes('mitig')) c++;
+                        if (v.includes('proteg')) c++;
+                        if (v.includes('adquirent')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en la obra inconclusa.',
+                    explanation: 'El riesgo es la no finalización de la obra; se mitiga mediante seguro que protege al adquirente.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Síntesis práctica',
+                    title: 'Aplicación integral',
+                    instruction: 'Marcá conceptos que debés considerar ante cualquier conflicto en propiedad horizontal.',
+                    items: [
+                        { text: 'Decisión unilateral', correct: false },
+                        { text: 'Reglamento', correct: true },
+                        { text: 'Derechos de terceros', correct: true },
+                        { text: 'Destino del inmueble', correct: true }
+                    ],
+                    tutor: 'Integrá normas, derechos y límites.',
+                    explanation: 'La resolución práctica exige considerar reglamento, derechos de terceros y destino del inmueble, evitando decisiones unilaterales.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
